@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Assessment Portal</title>
+<style>
+:root{
+  --slate:#2F3A4F; --slate2:#4A5670; --paper:#F6F1E8; --card:#FFFFFF; --ink:#1E2430;
+  --muted:#4D5565; --rust:#A8512F; --rust-d:#8A3F22; --line:#C9BFAE; --sel:#E4E9F2;
+  --ok:#2F6B4F; --bad:#9B2C2C; --scale:1;
+}
+*{box-sizing:border-box}
+html{font-size:calc(16px * var(--scale))}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;color:var(--slate);margin:0 0 .5rem;line-height:1.25}
+h1{font-size:1.6rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:.5rem 0}
+button,input,select,textarea{font:inherit;color:inherit}
+.stick{position:sticky;top:0;z-index:20}
+.top{background:var(--slate);color:#fff;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.top .brand{font-family:Georgia,serif;font-size:1.15rem;font-weight:bold}
+.top .sub,.top .who{font-size:.85rem;opacity:.9}
+.top .t1{display:flex;flex-direction:column;min-width:0}
+.top .t1 strong{font-family:Georgia,serif;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:.5rem}
+.timer{font-variant-numeric:tabular-nums;font-weight:bold;font-size:1.15rem;background:#fff;color:var(--slate);padding:.15rem .6rem;border-radius:6px;min-width:4.6rem;text-align:center}
+.timer.low{background:var(--rust);color:#fff}
+.wrap{max-width:860px;margin:0 auto;padding:1rem 1rem 7rem}
+.wrap.narrow{max-width:640px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem;margin:1rem 0}
+.steps{padding-left:1.2rem;margin:.5rem 0 1rem}
+.steps li{margin:.25rem 0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.chip{display:inline-block;padding:.2rem .7rem;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-size:.9rem}
+.chip.ok{border-color:var(--ok);color:var(--ok);font-weight:bold}
+.chip.warn{border-color:var(--rust);color:var(--rust-d);font-weight:bold}
+.field{display:block;margin:.8rem 0}
+.field span{display:block;font-weight:bold;margin-bottom:.25rem;color:var(--slate)}
+.field input,.field select,.field textarea{width:100%;padding:.65rem .75rem;border:2px solid var(--slate2);border-radius:8px;background:#fff;font-size:1rem}
+.field textarea{resize:vertical}
+.msg{min-height:1.4rem;color:var(--bad);font-weight:bold}
+.fine{font-size:.88rem;color:var(--muted)}
+.btn{border:2px solid var(--slate2);background:#fff;color:var(--slate);padding:.6rem 1.1rem;border-radius:8px;cursor:pointer;font-weight:bold;min-height:44px}
+.btn:hover{background:var(--sel)}
+.btn.primary{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn.primary:hover{background:var(--rust-d)}
+.btn.small{padding:.2rem .6rem;min-height:36px;background:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-within,.tile:focus-visible,.link:focus-visible,.flag:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.link{background:none;border:none;color:var(--slate2);text-decoration:underline;cursor:pointer;padding:.4rem 0;font-size:.95rem}
+.seclabel{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.qno{font-weight:bold;color:var(--slate)}
+.flag{background:#fff;border:2px solid var(--line);border-radius:8px;padding:.3rem .7rem;cursor:pointer;font-size:.9rem;min-height:36px}
+.flag.on{background:var(--rust);border-color:var(--rust);color:#fff;font-weight:bold}
+.stim{background:var(--paper);border-left:6px solid var(--rust);padding:.7rem .9rem;margin:.6rem 0;border-radius:4px}
+.stim h3{margin-bottom:.3rem}
+.stem{font-size:1.1rem;margin:.8rem 0}
+.opts{display:flex;flex-direction:column;gap:.6rem;margin:.6rem 0}
+.opt{display:flex;gap:.8rem;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:.7rem .8rem;cursor:pointer;background:#fff}
+.opt:hover{border-color:var(--slate2)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .badge{flex:0 0 auto;width:2rem;height:2rem;border:2px solid var(--slate2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--slate);background:#fff}
+.opt.sel{background:var(--sel);border-color:var(--slate)}
+.opt.sel .badge{background:var(--slate);color:#fff}
+.opt .otext{padding-top:.1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--slate);color:#fff;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:.6rem;z-index:20}
+.bar .btn{border-color:#fff}
+.bar .btn.primary{border-color:var(--rust)}
+.navbtns{display:flex;gap:.5rem}
+.overlay{position:fixed;inset:0;background:rgba(30,36,48,.75);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:85vh;overflow:auto;border-radius:14px 14px 0 0;padding:1rem 1.2rem 1.4rem}
+.sheethead{display:flex;justify-content:space-between;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:var(--muted);margin:.5rem 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:.5rem;margin:.5rem 0 1rem}
+.tile{min-height:48px;border:2px solid var(--slate2);border-radius:8px;background:#fff;color:var(--slate);font-weight:bold;cursor:pointer;position:relative}
+.tile.ans{background:var(--slate);color:#fff}
+.tile.cur{outline:3px solid var(--rust);outline-offset:1px}
+.tile.fl::after{content:"";position:absolute;top:3px;right:3px;width:0;height:0;border-left:12px solid transparent;border-top:12px solid var(--rust)}
+.sheetfoot{display:flex;justify-content:flex-end}
+.receipt{background:var(--paper);border:2px dashed var(--slate2);border-radius:10px;text-align:center;padding:.8rem;margin:1rem 0}
+.receipt .lab{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.receipt .code{font-family:'Courier New',monospace;font-size:2.2rem;font-weight:bold;color:var(--slate);letter-spacing:.2em}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.status{padding:.6rem .8rem;border-radius:8px;border:2px solid var(--line);background:var(--paper);font-weight:bold}
+.status.ok{border-color:var(--ok);color:var(--ok)}
+.status.bad{border-color:var(--bad);color:var(--bad)}
+.wmband{pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden;white-space:nowrap;font-size:.7rem;letter-spacing:.06em;color:rgba(47,58,79,.6);background:var(--paper);border-bottom:1px solid var(--line);padding:2px 0}
+.wmside{position:fixed;top:70px;bottom:70px;width:1.6rem;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden;writing-mode:vertical-rl;white-space:nowrap;font-size:.7rem;letter-spacing:.06em;color:rgba(47,58,79,.5);display:none}
+.wmside.l{left:2px}.wmside.r{right:2px}
+@media (min-width:1100px){.wmside{display:block}}
+ul.plain{padding-left:1.2rem}
+details{margin:.6rem 0}
+summary{cursor:pointer;font-weight:bold;color:var(--slate)}
+@media (prefers-reduced-motion:no-preference){.btn,.opt{transition:background .1s}}
+@media print{#app{display:none}body::before{content:"Printing is turned off for this assessment.";display:block;padding:2rem;font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:1rem">This page needs JavaScript to run.</p></noscript>
+<script type="application/json" id="cfg">{"portalTitle":"Introduction to Psychology","portalSubtitle":"Assessment portal","blocks":["B","G"],"requireOffline":true,"formAction":"https://docs.google.com/forms/d/e/NOT_SET/formResponse","entries":{"name":"entry.NOT_SET","block":"entry.NOT_SET","test":"entry.NOT_SET","receipt":"entry.NOT_SET","answers":"entry.NOT_SET","extra":"entry.NOT_SET","log":"entry.NOT_SET","meta":"entry.NOT_SET"},"build":"20261128071916-13e6"}</script>
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ config */
+var CONFIG;
+try{ CONFIG = JSON.parse(document.getElementById('cfg').textContent); }catch(e){ CONFIG = {}; }
+CONFIG.blocks = CONFIG.blocks || ['B','G'];
+CONFIG.entries = CONFIG.entries || {};
+CONFIG.formAction = CONFIG.formAction || '';
+if(!CONFIG.portalTitle) CONFIG.portalTitle = 'Assessment Portal';
+
+/* ----------------------------------------------------------------- helpers */
+var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+var $ = function(sel){ return document.querySelector(sel); };
+var mem = {};
+var store = {
+  get:function(k){ try{ var v = localStorage.getItem(k); return v===null ? (mem[k]===undefined?null:mem[k]) : v; }catch(e){ return mem[k]===undefined?null:mem[k]; } },
+  set:function(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+};
+function fmt(sec){ sec=Math.max(0,sec|0); var m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+function hash32(s){ var h=2166136261>>>0; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function nameKey(n){ return n.toLowerCase().replace(/\s+/g,' ').trim(); }
+function normPass(p){ return String(p).toLowerCase().trim().replace(/[\s\-_]+/g,'-'); }
+function b64d(s){ var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function formConfigured(){ return CONFIG.formAction && !/NOT_SET/.test(CONFIG.formAction) && Object.keys(CONFIG.entries).length>=8; }
+
+/* ------------------------------------------------------------------- state */
+var BUNDLES = [];            // [{file,data}] ciphertext only
+var prefetchState = 'loading';
+var TEST = null;             // decrypted questions (never contains a key)
+var ITEMS = {};
+var S = null;                // saved attempt
+var ui = {screen:'gate', busy:false, grid:false, sendState:'', fails:0, lockUntil:0};
+var net = null;
+var timerId = null, sending = false, lastSave = 0;
+
+/* ---------------------------------------------------------------- crypto */
+async function decryptBundle(b, pass){
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  var km = await crypto.subtle.importKey('raw', enc.encode(normPass(pass)), 'PBKDF2', false, ['deriveKey']);
+  var key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64d(b.salt), iterations:b.iter, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  var pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(b.iv)}, key, b64d(b.ct));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* ---------------------------------------------------------- connectivity */
+async function isOnline(){
+  try{
+    var c = new AbortController(); var t = setTimeout(function(){ c.abort(); }, 2500);
+    var r = await fetch('ping.txt?'+Date.now(), {cache:'no-store', signal:c.signal});
+    clearTimeout(t);
+    if(!r.ok) return false;
+    return (await r.text()).trim()==='ok';
+  }catch(e){ return false; }
+}
+async function netCheck(){
+  var o = await isOnline();
+  var changed = (net!==null && o!==net);
+  net = o;
+  if(changed && S && S.startedAt && !S.submittedAt){ if(o) S.cnt.netOn++; else S.cnt.netOff++; ev('net', o?'on':'off'); }
+  updateGateStatus();
+  if(ui.screen==='done') maybeSend();
+  return o;
+}
+
+/* ---------------------------------------------------------------- shuffle */
+function makeOrder(test, seed){
+  var rnd = mulberry32(hash32(seed));
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var byId = {}; test.items.forEach(function(i){ byId[i.id]=i; });
+  function units(ids){
+    var out=[], used={};
+    ids.forEach(function(id){
+      if(used[id]) return;
+      var it = byId[id];
+      if(it.stimulus){
+        var grp = ids.filter(function(x){ return byId[x].stimulus===it.stimulus; });
+        grp.forEach(function(g){ used[g]=1; });
+        out.push(grp);
+      }else{ used[id]=1; out.push([id]); }
+    });
+    return out;
+  }
+  var order=[];
+  if(test.shuffle==='all'){ shuffle(units(test.items.map(function(i){return i.id;}))).forEach(function(u){ order=order.concat(u); }); }
+  else if(test.shuffle==='section'){ test.sections.forEach(function(s){ shuffle(units(s.itemIds)).forEach(function(u){ order=order.concat(u); }); }); }
+  else{ order = test.items.map(function(i){return i.id;}); }
+  var opts={};
+  test.items.forEach(function(it){ var ids=it.options.map(function(o){return o.id;}); opts[it.id] = it.fixedOrder ? ids : shuffle(ids.slice()); });
+  return {order:order, opts:opts};
+}
+
+/* ------------------------------------------------------------- persistence */
+function save(force){
+  if(!S) return;
+  var now = Date.now();
+  if(!force && now-lastSave<400) { clearTimeout(save._t); save._t=setTimeout(function(){ save(true); },450); return; }
+  lastSave = now;
+  store.set(S.key, JSON.stringify(S));
+}
+function ev(type, extra){
+  if(!S) return;
+  var t = S.startedAt ? Math.round((Date.now()-S.startedAt)/1000) : 0;
+  if(S.events.length<300) S.events.push([t,type,extra===undefined?'':String(extra)]);
+  save();
+}
+function newState(test, name, block){
+  var nk = nameKey(name);
+  var o = makeOrder(test, test.id+'|'+nk+'|'+block);
+  return {v:1, key:'sa1:'+test.id+':'+nk, testId:test.id, name:name.trim(), block:block, order:o.order, opts:o.opts,
+    ans:{}, flag:{}, ec:'', idx:0, startedAt:null, lastTick:0, submittedAt:null, submitReason:'', receipt:'', sentAt:null,
+    payload:null, events:[], cnt:{hide:0,hideSecs:0,blur:0,netOn:0,netOff:0,paste:0,clk:0,resume:0}};
+}
+
+/* ------------------------------------------------------------------ boot */
+function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+async function prefetch(){
+  try{
+    var r = await fetch('bundles.json', {cache:'no-store'});
+    if(!r.ok) throw new Error('manifest');
+    var m = await r.json();
+    var list=[];
+    for(var i=0;i<m.files.length;i++){
+      var rb = await fetch(m.files[i]);
+      if(!rb.ok) throw new Error('bundle');
+      list.push({file:m.files[i], data:await rb.json()});
+    }
+    BUNDLES = list;
+    prefetchState = BUNDLES.length ? 'ready' : 'none';
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.ready.then(function(reg){
+        if(reg.active) reg.active.postMessage({type:'precache', urls:['./','index.html','bundles.json','ping.txt'].concat(m.files)});
+      }).catch(function(){});
+    }
+  }catch(e){ prefetchState='failed'; }
+  updateGateStatus();
+}
+async function boot(){
+  registerSW();
+  var sc = parseFloat(store.get('sa1:scale')||'1'); if(sc>=0.9 && sc<=1.6) document.documentElement.style.setProperty('--scale', sc);
+  render();
+  await netCheck();
+  setInterval(netCheck, 4000);
+  await prefetch();
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('beforeunload', function(e){ if(S && S.startedAt && !S.submittedAt){ e.preventDefault(); e.returnValue=''; } });
+}
+
+/* ------------------------------------------------------------ monitoring */
+var hiddenAt = 0;
+function active(){ return S && S.startedAt && !S.submittedAt && ui.screen!=='gate'; }
+function onVis(){
+  if(!active()) return;
+  if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); S.cnt.hide++; ev('hide'); }
+  else if(hiddenAt){ var s=Math.round((Date.now()-hiddenAt)/1000); S.cnt.hideSecs+=s; hiddenAt=0; ev('show', s); }
+}
+function onBlur(){ if(!active()) return; if(document.visibilityState==='visible'){ S.cnt.blur++; ev('blur'); } }
+function clockCheck(){
+  var now=Date.now();
+  if(S.lastTick && now < S.lastTick-2000){ S.cnt.clk++; ev('clock-back', Math.round((S.lastTick-now)/1000)); }
+  S.lastTick = now;
+}
+function startTimer(){
+  if(timerId) clearInterval(timerId);
+  timerId = setInterval(function(){
+    if(!S || !S.startedAt || S.submittedAt) return;
+    clockCheck(); tickUI();
+    if(Date.now()-lastSave>4000) save(true);
+  }, 1000);
+}
+function secondsLeft(){ return TEST.durationMinutes*60 - Math.floor((Date.now()-S.startedAt)/1000); }
+function tickUI(){
+  if(!S || !S.startedAt || S.submittedAt) return;
+  var left = Math.max(0, secondsLeft());
+  var el = $('#timer');
+  if(el){ el.textContent = fmt(left); el.classList.toggle('low', left<=300); }
+  if(left<=0) finalize('time');
+}
+
+/* ------------------------------------------------------------ gate flow */
+function updateGateStatus(){
+  var cn=$('#chipNet'), cf=$('#chipFiles');
+  if(cn){
+    var need = CONFIG.requireOffline;
+    if(net===null){ cn.textContent='Connection: checking'; cn.className='chip'; }
+    else if(net){ cn.textContent='Connection: online'; cn.className='chip '+(need?'warn':''); }
+    else { cn.textContent='Connection: offline'; cn.className='chip '+(need?'ok':''); }
+  }
+  if(cf){
+    var map={loading:['Test files: loading',''],ready:['Test files: ready','ok'],none:['No test is open right now','warn'],failed:['Test files: not loaded','warn']};
+    var m=map[prefetchState]; cf.textContent=m[0]; cf.className='chip '+m[1];
+  }
+}
+function gateMsg(t){ var m=$('#gateMsg'); if(m) m.textContent=t||''; }
+async function begin(){
+  if(ui.busy) return;
+  var name=$('#fName').value.trim(), block=$('#fBlock').value, pass=$('#fPass').value.trim();
+  if(!name || !block || !pass){ gateMsg('Please enter your name, choose your block, and enter the passcode.'); return; }
+  if(Date.now()<ui.lockUntil){ gateMsg('Too many tries. Wait '+Math.ceil((ui.lockUntil-Date.now())/1000)+' seconds.'); return; }
+  if(prefetchState!=='ready'){
+    gateMsg(prefetchState==='none' ? 'No test is open right now. Check with your teacher.' : 'The test files have not loaded. Connect to the internet, reload this page, then turn Wi-Fi off.');
+    return;
+  }
+  ui.busy=true; $('#btnStart').disabled=true; gateMsg('Checking passcode...');
+  var test=null;
+  for(var i=0;i<BUNDLES.length && !test;i++){ try{ test = await decryptBundle(BUNDLES[i].data, pass); }catch(e){} }
+  ui.busy=false; var b=$('#btnStart'); if(b) b.disabled=false;
+  if(!test){
+    ui.fails++;
+    if(ui.fails>=5){ ui.lockUntil=Date.now()+20000; ui.fails=0; gateMsg('That passcode did not open a test. Wait 20 seconds before trying again.'); }
+    else gateMsg('That passcode did not open a test. Check it with your teacher.');
+    return;
+  }
+  TEST = test; ITEMS = {}; test.items.forEach(function(i){ ITEMS[i.id]=i; });
+  var saved=null, key='sa1:'+test.id+':'+nameKey(name), raw=store.get(key);
+  if(raw){ try{ saved=JSON.parse(raw); }catch(e){} }
+  store.set('sa1:last', JSON.stringify({name:name, block:block}));
+  if(saved){
+    S = saved;
+    if(S.submittedAt){ ui.screen='done'; render(); maybeSend(); return; }
+    if(S.startedAt){
+      S.cnt.resume++; ev('resume');
+      if(CONFIG.requireOffline && await isOnline()) ev('resume-online');
+      if(secondsLeft()<=0){ finalize('time-on-resume'); return; }
+      ui.screen='test'; startTimer(); render(); return;
+    }
+    ui.screen='intro'; render(); return;
+  }
+  if(CONFIG.requireOffline && await isOnline()){
+    gateMsg('This device is still online. Turn off Wi-Fi and mobile data, wait a few seconds, then press Start again.');
+    return;
+  }
+  S = newState(test, name, block);
+  save(true);
+  ui.screen='intro'; render();
+}
+function startTest(){
+  S.startedAt = Date.now(); S.lastTick = Date.now(); S.idx = 0;
+  ev('start', net===false?'offline':(net?'online':'?'));
+  save(true); startTimer(); ui.screen='test'; render();
+}
+
+/* ------------------------------------------------------------- submitting */
+function answersString(){ return TEST.items.map(function(i){ return i.id+':'+(S.ans[i.id]||'-'); }).join(';'); }
+function logString(){
+  var c=S.cnt;
+  var head='hide='+c.hide+';hideSecs='+c.hideSecs+';blur='+c.blur+';netOn='+c.netOn+';netOff='+c.netOff+';paste='+c.paste+';clock='+c.clk+';resume='+c.resume+';reason='+(S.submitReason||'');
+  var evs=S.events.slice(0,70).map(function(e){ return e.join(':'); }).join(' ');
+  return (head+'\n'+evs).slice(0,3500);
+}
+function metaString(){
+  var o={ver:CONFIG.build, test:S.testId, started:new Date(S.startedAt).toISOString(), ended:new Date(S.submittedAt).toISOString(),
+    secs:Math.round((S.submittedAt-S.startedAt)/1000), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),
+    scr:screen.width+'x'+screen.height, ua:navigator.userAgent.slice(0,140),
+    ord:S.order.map(function(id){return id.slice(1);}).join(','),
+    opt:TEST.items.map(function(i){ return i.id.slice(1)+'='+S.opts[i.id].join(''); }).join(',')};
+  return JSON.stringify(o);
+}
+function finalize(reason){
+  if(!S || S.submittedAt) return;
+  S.submittedAt = Date.now(); S.submitReason = reason;
+  if(hiddenAt){ S.cnt.hideSecs += Math.round((Date.now()-hiddenAt)/1000); hiddenAt=0; }
+  ev('submit', reason);
+  var ans = answersString();
+  S.receipt = hash32([S.name,S.testId,ans,S.ec||'',S.submittedAt].join('|')).toString(36).toUpperCase().padStart(7,'0').slice(-6);
+  S.payload = {name:S.name, block:S.block, test:S.testId, receipt:S.receipt, answers:ans, extra:S.ec||'', log:logString(), meta:metaString()};
+  save(true);
+  if(timerId){ clearInterval(timerId); timerId=null; }
+  ui.grid=false; ui.screen='done'; render(); maybeSend();
+}
+async function maybeSend(){
+  if(!S || !S.submittedAt || S.sentAt || sending) return;
+  if(!formConfigured()){ ui.sendState='noform'; updateDone(); return; }
+  if(!(await isOnline())){ ui.sendState='offline'; updateDone(); return; }
+  sending=true; ui.sendState='sending'; updateDone();
+  try{
+    var body = new URLSearchParams();
+    Object.keys(CONFIG.entries).forEach(function(k){ var v=S.payload[k]; body.append(CONFIG.entries[k], (v===undefined||v==='')?'(none)':v); });
+    await fetch(CONFIG.formAction, {method:'POST', mode:'no-cors', body:body, credentials:'omit'});
+    S.sentAt = Date.now(); save(true); ui.sendState='sent';
+  }catch(e){ ui.sendState='error'; }
+  sending=false; updateDone();
+}
+function backupText(){
+  var p=S.payload;
+  return ['ASSESSMENT BACKUP (not a score)','Test: '+p.test,'Name: '+p.name,'Block: '+p.block,'Receipt: '+p.receipt,'Saved: '+new Date(S.submittedAt).toISOString(),'',
+    'ANSWERS',p.answers,'','EXTRA CREDIT RESPONSE',p.extra||'(none)','','LOG',p.log,'','META',p.meta].join('\n');
+}
+
+/* ---------------------------------------------------------------- render */
+function render(){
+  document.body.setAttribute('data-screen', ui.screen);
+  if(ui.screen==='gate') renderGate();
+  else if(ui.screen==='intro') renderIntro();
+  else if(ui.screen==='test') renderTest();
+  else if(ui.screen==='review') renderReview();
+  else if(ui.screen==='done') renderDone();
+}
+function wmText(){
+  var t = S.name+'  |  Block '+S.block+'  |  '+S.testId.toUpperCase();
+  return new Array(14).join(t+'      ');
+}
+function topHtml(tools){
+  if(!S) return '<div class="stick"><header class="top"><div><div class="brand">'+esc(CONFIG.portalTitle)+'</div><div class="sub">'+esc(CONFIG.portalSubtitle||'')+'</div></div></header></div>';
+  return '<div class="stick"><header class="top"><div class="t1"><strong>'+esc(TEST.title)+'</strong><span class="who">'+esc(S.name)+' | Block '+esc(S.block)+'</span></div>'+
+    '<div class="tools">'+(tools?'<button class="btn small" id="aMinus" aria-label="Smaller text">A-</button><button class="btn small" id="aPlus" aria-label="Larger text">A+</button>':'')+
+    (S.startedAt && !S.submittedAt ? '<div class="timer" id="timer" role="timer">--:--</div>' : '')+'</div></header>'+
+    '<div class="wmband" aria-hidden="true">'+esc(wmText())+'</div></div>';
+}
+function wmHtml(){
+  var rep = wmText();
+  return '<div class="wmside l" aria-hidden="true">'+esc(rep+rep)+'</div><div class="wmside r" aria-hidden="true">'+esc(rep+rep)+'</div>';
+}
+function bindScale(){
+  var m=$('#aMinus'), p=$('#aPlus');
+  function setScale(d){ var cur=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale'))||1; var n=Math.min(1.6,Math.max(0.9,Math.round((cur+d)*100)/100)); document.documentElement.style.setProperty('--scale', n); store.set('sa1:scale', String(n)); }
+  if(m) m.onclick=function(){ setScale(-0.1); };
+  if(p) p.onclick=function(){ setScale(0.1); };
+}
+
+function renderGate(){
+  var last={}; try{ last=JSON.parse(store.get('sa1:last')||'{}')||{}; }catch(e){}
+  var blocks = CONFIG.blocks.map(function(b){ return '<option value="'+esc(b)+'"'+(last.block===b?' selected':'')+'>'+esc(b)+'</option>'; }).join('');
+  var steps = (CONFIG.requireOffline ? '<li>Turn off Wi-Fi and mobile data on this device.</li>' : '')+
+    '<li>Type your full name as it appears in PowerSchool, choose your block, and enter the passcode your teacher gives you.</li><li>Press Start.</li>';
+  $('#app').innerHTML = topHtml(false)+
+  '<main class="wrap narrow"><section class="card"><h1>Start your assessment</h1><ol class="steps">'+steps+'</ol>'+
+  '<div class="chips"><span class="chip" id="chipNet"></span><span class="chip" id="chipFiles"></span></div>'+
+  '<form id="gateForm" autocomplete="off" novalidate>'+
+  '<label class="field"><span>Full name</span><input id="fName" type="text" autocapitalize="words" autocomplete="off" value="'+esc(last.name||'')+'"></label>'+
+  '<label class="field"><span>Block</span><select id="fBlock">'+blocks+'</select></label>'+
+  '<label class="field"><span>Test passcode</span><input id="fPass" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></label>'+
+  '<p class="msg" id="gateMsg" role="alert"></p>'+
+  '<button class="btn primary" id="btnStart" type="submit">Start</button></form>'+
+  '<p class="fine">Your answers are saved on this device as you go. If this page reloads, enter the same details and passcode to continue where you left off.</p></section></main>';
+  $('#gateForm').addEventListener('submit', function(e){ e.preventDefault(); begin(); });
+  updateGateStatus();
+}
+
+function renderIntro(){
+  var n=TEST.items.length;
+  $('#app').innerHTML = topHtml(false)+wmHtml()+
+  '<main class="wrap narrow"><section class="card"><h1>'+esc(TEST.title)+'</h1><p>'+esc(TEST.course)+(TEST.subtitle?' | '+esc(TEST.subtitle):'')+'</p>'+
+  '<p>'+esc(TEST.instructions)+'</p>'+
+  '<ul class="plain"><li>'+n+' multiple-choice questions. Time allowed: '+TEST.durationMinutes+' minutes. The timer starts when you press Begin.</li>'+
+  '<li>You can move back and forward, and flag questions to come back to.</li>'+
+  '<li>There is one optional extra credit question after the last question.</li>'+
+  '<li>Stay on this page. Leaving the page or switching apps is recorded and your teacher will see it.</li>'+
+  (CONFIG.requireOffline?'<li>Keep Wi-Fi off until you submit. After you submit, turn it back on so your answers can send.</li>':'')+
+  '</ul><div class="row"><button class="btn primary" id="btnBegin">Begin test</button></div></section></main>';
+  $('#btnBegin').onclick = startTest;
+}
+
+function secOf(it){ return TEST.sections.filter(function(s){ return s.id===it.section; })[0]; }
+function renderTest(){
+  var total=S.order.length, isEC = S.idx>=total, body='', letters='ABCD';
+  if(!isEC){
+    var it = ITEMS[S.order[S.idx]];
+    var stim = it.stimulus ? TEST.stimuli.filter(function(s){ return s.id===it.stimulus; })[0] : null;
+    var sec = secOf(it);
+    var opts = S.opts[it.id].map(function(oid,k){
+      var o = it.options.filter(function(x){ return x.id===oid; })[0];
+      var sel = S.ans[it.id]===oid;
+      return '<label class="opt'+(sel?' sel':'')+'"><input type="radio" name="opt" value="'+oid+'"'+(sel?' checked':'')+'><span class="badge">'+letters[k]+'</span><span class="otext">'+esc(o.text)+'</span></label>';
+    }).join('');
+    var f = !!S.flag[it.id];
+    body = '<section class="card q">'+(TEST.shuffle!=='all' && sec ? '<div class="seclabel">Section '+esc(sec.id)+': '+esc(sec.title)+'</div>' : '')+
+      '<div class="qhead"><span class="qno">Question '+(S.idx+1)+' of '+total+'</span><button class="flag'+(f?' on':'')+'" id="btnFlag" aria-pressed="'+f+'">'+(f?'Flagged for review':'Flag for review')+'</button></div>'+
+      (stim ? '<div class="stim"><h3>Read before answering</h3>'+stim.paragraphs.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join('')+'</div>' : '')+
+      '<p class="stem">'+esc(it.stem)+'</p><div class="opts" role="radiogroup" aria-label="Answer choices">'+opts+'</div>'+
+      '<button class="link" id="btnClear">Clear my answer</button></section>';
+  }else{
+    var ec=TEST.extraCredit;
+    body = '<section class="card q"><div class="seclabel">Extra credit (optional)</div><h2>Short response</h2><p class="fine">'+esc(ec.instructions)+'</p>'+
+      '<div class="stim"><h3>Scenario</h3>'+ec.scenario.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join('')+'</div>'+
+      '<p class="stem">'+esc(ec.prompt)+'</p>'+
+      '<div class="stim"><h3>To earn the mark, your response must:</h3><ul class="plain">'+ec.checklist.map(function(c){ return '<li>'+esc(c)+'</li>'; }).join('')+'</ul></div>'+
+      '<label class="field"><span>Your response</span><textarea id="ecText" rows="10" maxlength="4000">'+esc(S.ec||'')+'</textarea></label><p class="fine" id="ecCount"></p></section>';
+  }
+  $('#app').innerHTML = topHtml(true)+wmHtml()+'<main class="wrap">'+body+'</main>'+
+    '<footer class="bar"><button class="btn" id="btnGrid">'+(isEC?'Extra credit':'Question '+(S.idx+1)+' of '+total)+' &#9650;</button>'+
+    '<div class="navbtns"><button class="btn" id="btnBack"'+(S.idx===0?' disabled':'')+'>Back</button><button class="btn primary" id="btnNext">'+(isEC?'Review answers':'Next')+'</button></div></footer>'+
+    (ui.grid?gridHtml():'');
+  bindScale();
+  $('#btnBack').onclick=function(){ go(S.idx-1); };
+  $('#btnNext').onclick=function(){ if(isEC){ ui.screen='review'; render(); } else go(S.idx+1); };
+  $('#btnGrid').onclick=function(){ ui.grid=true; renderTest(); };
+  if(ui.grid){
+    $('#gridClose').onclick=function(){ ui.grid=false; renderTest(); };
+    $('#gridReview').onclick=function(){ ui.grid=false; ui.screen='review'; render(); };
+    document.querySelectorAll('.tile').forEach(function(t){ t.onclick=function(){ ui.grid=false; go(parseInt(t.getAttribute('data-go'),10)); }; });
+  }
+  if(!isEC){
+    var it2=ITEMS[S.order[S.idx]];
+    document.querySelectorAll('.opt input').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        S.ans[it2.id]=inp.value; save();
+        document.querySelectorAll('.opt').forEach(function(l){ l.classList.toggle('sel', l.querySelector('input').checked); });
+      });
+    });
+    $('#btnFlag').onclick=function(){ S.flag[it2.id]=!S.flag[it2.id]; save(); var b=$('#btnFlag'); b.classList.toggle('on',!!S.flag[it2.id]); b.setAttribute('aria-pressed',!!S.flag[it2.id]); b.textContent=S.flag[it2.id]?'Flagged for review':'Flag for review'; };
+    $('#btnClear').onclick=function(){ delete S.ans[it2.id]; save(); document.querySelectorAll('.opt').forEach(function(l){ l.classList.remove('sel'); l.querySelector('input').checked=false; }); };
+  }else{
+    var ta=$('#ecText'), cnt=$('#ecCount');
+    function upd(){ var w=(ta.value.trim().match(/\S+/g)||[]).length; cnt.textContent=w+' words. Saved on this device as you type.'; }
+    ta.addEventListener('input', function(){ S.ec=ta.value; save(); upd(); });
+    ta.addEventListener('paste', function(e){ var len=((e.clipboardData&&e.clipboardData.getData('text'))||'').length; S.cnt.paste++; ev('paste', len); });
+    upd();
+  }
+  tickUI();
+}
+function go(k){
+  var total=S.order.length;
+  S.idx=Math.max(0,Math.min(total,k)); save();
+  renderTest(); window.scrollTo(0,0);
+}
+function gridHtml(){
+  var total=S.order.length, tiles='';
+  for(var k=0;k<total;k++){
+    var id=S.order[k], a=S.ans[id], f=S.flag[id];
+    tiles+='<button class="tile'+(a?' ans':'')+(k===S.idx?' cur':'')+(f?' fl':'')+'" data-go="'+k+'" aria-label="Question '+(k+1)+(a?', answered':', not answered')+(f?', flagged':'')+'">'+(k+1)+'</button>';
+  }
+  tiles+='<button class="tile'+(S.ec?' ans':'')+(S.idx>=total?' cur':'')+'" data-go="'+total+'" aria-label="Extra credit">EC</button>';
+  return '<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="Question list"><div class="sheethead"><h2>Question list</h2><button class="btn small" id="gridClose">Close</button></div>'+
+    '<div class="legend"><span>Dark tile: answered</span><span>Outlined tile: not answered yet</span><span>Orange corner: flagged</span></div><div class="tiles">'+tiles+'</div>'+
+    '<div class="sheetfoot"><button class="btn primary" id="gridReview">Go to review</button></div></div></div>';
+}
+
+function renderReview(){
+  var total=S.order.length, un=[], fl=[];
+  S.order.forEach(function(id,k){ if(!S.ans[id]) un.push(k+1); if(S.flag[id]) fl.push(k+1); });
+  $('#app').innerHTML = topHtml(true)+wmHtml()+
+  '<main class="wrap narrow"><section class="card"><h1>Review your answers</h1>'+
+  '<p><strong>'+(total-un.length)+' of '+total+'</strong> questions answered.</p>'+
+  (un.length?'<p class="status bad">Not answered: '+un.join(', ')+'</p>':'<p class="status ok">Every question has an answer.</p>')+
+  (fl.length?'<p>Flagged for review: '+fl.join(', ')+'</p>':'')+
+  '<p>Extra credit: '+(S.ec?'attempted':'not attempted')+'</p>'+
+  '<div class="row"><button class="btn" id="btnBackQ">Back to questions</button></div>'+
+  '<label class="field"><span><input type="checkbox" id="chkDone" style="width:auto;margin-right:.5rem">I am finished. I understand I cannot change my answers after I submit.</span></label>'+
+  '<div class="row"><button class="btn primary" id="btnSubmit" disabled>Submit test</button></div></section></main>';
+  bindScale();
+  $('#btnBackQ').onclick=function(){ ui.screen='test'; S.idx = un.length ? (S.order.indexOf(S.order.filter(function(id){return !S.ans[id];})[0])) : 0; render(); };
+  $('#chkDone').onchange=function(){ $('#btnSubmit').disabled=!this.checked; };
+  $('#btnSubmit').onclick=function(){ finalize('manual'); };
+  tickUI();
+}
+
+function renderDone(){
+  var total=TEST.items.length, ans=Object.keys(S.ans).length;
+  $('#app').innerHTML = topHtml(false)+
+  '<main class="wrap narrow"><section class="card"><h1 id="doneTitle">Your test is finished</h1><div class="status" id="sendStatus"></div>'+
+  '<div class="receipt"><div class="lab">Receipt code</div><div class="code">'+esc(S.receipt)+'</div></div>'+
+  '<p>'+esc(S.name)+' | Block '+esc(S.block)+' | '+ans+' of '+total+' answered'+(S.ec?' | extra credit attempted':'')+'</p>'+
+  '<div class="row"><button class="btn primary" id="btnSend">Send now</button><button class="btn" id="btnDl">Download backup</button><button class="btn" id="btnCopy">Copy backup text</button></div>'+
+  '<details><summary>Backup text</summary><textarea readonly id="bk" rows="8" style="width:100%"></textarea></details>'+
+  '<p class="fine">Keep this page open until it says Sent. Show this screen to your teacher before you leave.</p></section></main>';
+  $('#bk').value = backupText();
+  $('#btnSend').onclick=function(){ maybeSend(); };
+  $('#btnDl').onclick=function(){
+    var blob=new Blob([backupText()],{type:'text/plain'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='assessment_backup_'+S.receipt+'.txt'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  $('#btnCopy').onclick=function(){
+    var t=backupText(), done=function(){ $('#btnCopy').textContent='Copied'; };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(function(){ $('#bk').select(); document.execCommand('copy'); done(); }); }
+    else{ $('#bk').select(); document.execCommand('copy'); done(); }
+  };
+  updateDone();
+}
+function updateDone(){
+  var st=$('#sendStatus'); if(!st || !S) return;
+  var t=$('#doneTitle'), btn=$('#btnSend');
+  var s = S.sentAt ? 'sent' : (ui.sendState||'offline');
+  var map={
+    offline:['Turn Wi-Fi back on. Your answers will send automatically.',''],
+    sending:['Sending...',''],
+    sent:['Sent. Your answers reached the answer form. Keep your receipt code.','ok'],
+    error:['Sending did not work yet. It will try again, or press Send now.','bad'],
+    noform:['This portal is not connected to the answer form yet. Download the backup and give it to your teacher.','bad']
+  };
+  st.textContent = map[s][0]; st.className = 'status '+map[s][1];
+  if(t) t.textContent = S.sentAt ? 'Sent' : 'Your test is finished';
+  if(btn) btn.style.display = S.sentAt ? 'none' : '';
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
